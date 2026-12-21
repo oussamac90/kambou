@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kambou – Votre cloud libre, simple et sécurisé</title>
+  <meta name="description" content="Kambou : stockez, synchronisez et partagez vos fichiers et photos. Aussi simple qu'un cloud classique, mais open source. 100 Go offerts la première année.">
+  <meta name="theme-color" content="#3B7926">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kambou – Votre cloud libre, simple et sécurisé">
+  <meta property="og:description" content="Stockez, synchronisez et partagez vos fichiers et photos avec un cloud open source.">
+  <meta property="og:image" content="assets/icon-512.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Aller au contenu</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Kambou">
+        <picture>
+          <source srcset="assets/logo-white.svg" media="(prefers-color-scheme: dark)">
+          <img src="assets/logo.svg" alt="Kambou" width="148" height="46">
+        </picture>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" data-i18n-aria="menu" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+        <ul id="nav-links">
+          <li><a href="#features" data-i18n="nav.features">Fonctionnalités</a></li>
+          <li><a href="#why" data-i18n="nav.why">Pourquoi Kambou</a></li>
+          <li><a href="#pricing" data-i18n="nav.pricing">Tarifs</a></li>
+          <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
+          <li class="nav-sep"><a href="https://app.kambou.com/" data-i18n="nav.login">Connexion</a></li>
+          <li><a class="btn btn-primary btn-sm" href="https://kambou.com/register" data-i18n="cta.signup">Créer un compte</a></li>
+          <li><button class="lang" type="button" data-lang-toggle aria-label="English">EN</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">Cloud open source</span></p>
+          <h1 data-i18n-html="hero.title">Vos fichiers et photos,<br><em>partout avec vous.</em></h1>
+          <p class="lead" data-i18n="hero.lead">Kambou est aussi simple que les grands services de stockage en ligne, mais construit sur des logiciels libres. Sauvegardez, synchronisez et partagez sans prise de tête.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="https://kambou.com/register" data-i18n="hero.cta">Commencer gratuitement</a>
+            <a class="btn btn-ghost btn-lg" href="#features" data-i18n="hero.cta2">Découvrir</a>
+          </div>
+          <ul class="hero-points">
+            <li data-i18n="hero.p1">100 Go offerts la 1ʳᵉ année</li>
+            <li data-i18n="hero.p2">Android, iPhone, ordinateur et web</li>
+            <li data-i18n="hero.p3">Code source ouvert</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="mock-browser">
+            <div class="mb-bar"><i></i><i></i><i></i><span>app.kambou.com</span></div>
+            <div class="mb-body">
+              <div class="mb-header"><img src="assets/mark.svg" alt=""><b></b><b class="s"></b></div>
+              <div class="mb-main">
+                <aside><p class="on"></p><p></p><p></p><p></p><p></p></aside>
+                <div class="mb-files">
+                  <div class="mb-row"><span class="ic folder"></span><b>Documents</b><em>2,4 Go</em></div>
+                  <div class="mb-row"><span class="ic folder"></span><b>Photos</b><em>18 Go</em></div>
+                  <div class="mb-row"><span class="ic folder"></span><b data-i18n="mock.family">Famille</b><em>6,1 Go</em></div>
+                  <div class="mb-row"><span class="ic pdf"></span><b>Facture_2026.pdf</b><em>184 Ko</em></div>
+                  <div class="mb-row"><span class="ic doc"></span><b data-i18n="mock.cv">CV.docx</b><em>42 Ko</em></div>
+                  <div class="mb-row"><span class="ic img"></span><b>Vacances.jpg</b><em>3,2 Mo</em></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mock-phone">
+            <div class="mp-notch"></div>
+            <div class="mp-head"><img src="assets/mark.svg" alt=""><span>Photos</span></div>
+            <div class="mp-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mp-toast"><span class="spin"></span><span data-i18n="mock.upload">Sauvegarde auto… 12 photos</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="features">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker" data-i18n="features.kicker">Fonctionnalités</p>
+          <h2 data-i18n="features.title">Tout ce qu'il faut, rien de compliqué</h2>
+          <p data-i18n="features.lead">Les fonctions essentielles d'un cloud moderne, pensées pour tout le monde.</p>
+        </header>
+        <div class="features">
+          <article class="feature">
+            <div class="f-ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3 data-i18n="f1.t">Stockage sécurisé</h3>
+            <p data-i18n="f1.d">Vos fichiers sont stockés sur des serveurs sécurisés, accessibles à distance et protégés contre la perte ou le vol de vos appareils.</p>
+          </article>
+          <article class="feature">
+            <div class="f-ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-3.8M8.2 13l7.6 3.8"/></svg></div>
+            <h3 data-i18n="f2.t">Partage facile</h3>
+            <p data-i18n="f2.d">Partagez fichiers et photos avec n'importe qui via un lien, avec mot de passe ou date d'expiration si vous le souhaitez.</p>
+          </article>
+          <article class="feature">
+            <div class="f-ic"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></div>
+            <h3 data-i18n="f3.t">Synchronisation instantanée</h3>
+            <p data-i18n="f3.d">Vos fichiers sont automatiquement synchronisés entre votre téléphone, votre ordinateur et le web.</p>
+          </article>
+          <article class="feature">
+            <div class="f-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></div>
+            <h3 data-i18n="f4.t">Sauvegarde auto des photos</h3>
+            <p data-i18n="f4.d">L'application mobile envoie vos nouvelles photos et vidéos dans votre Kambou, dès qu'elles sont prises.</p>
+          </article>
+          <article class="feature">
+            <div class="f-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div>
+            <h3 data-i18n="f5.t">Historique des versions</h3>
+            <p data-i18n="f5.d">Revenez à une version précédente d'un fichier ou récupérez un élément supprimé par erreur depuis la corbeille.</p>
+          </article>
+          <article class="feature">
+            <div class="f-ic"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg></div>
+            <h3 data-i18n="f6.t">Open source</h3>
+            <p data-i18n="f6.d">Kambou repose sur Nextcloud, un logiciel libre audité par une large communauté. Pas de boîte noire.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section section-tint" id="how">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker" data-i18n="how.kicker">Simple comme bonjour</p>
+          <h2 data-i18n="how.title">Prêt en 3 minutes</h2>
+        </header>
+        <ol class="steps">
+          <li>
+            <span class="step-n">1</span>
+            <h3 data-i18n="s1.t">Créez votre compte</h3>
+            <p data-i18n="s1.d">Une adresse e-mail et un mot de passe suffisent. Vos 100 Go sont prêts immédiatement.</p>
+          </li>
+          <li>
+            <span class="step-n">2</span>
+            <h3 data-i18n="s2.t">Installez l'application</h3>
+            <p data-i18n="s2.d">Sur Android, iPhone, Windows, macOS ou Linux. Ou utilisez simplement votre navigateur.</p>
+          </li>
+          <li>
+            <span class="step-n">3</span>
+            <h3 data-i18n="s3.t">Vos fichiers vous suivent</h3>
+            <p data-i18n="s3.d">Photos sauvegardées, documents synchronisés, partages en un clic. C'est tout.</p>
+          </li>
+        </ol>
+        <div class="platforms" id="download">
+          <a class="platform" href="https://play.google.com/store/apps/details?id=com.kambou.client">
+            <svg viewBox="0 0 24 24"><path d="M5 9.5h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM5 8.5a7 7 0 0 1 14 0zM8 5L6.5 3M16 5l1.5-2"/><circle cx="9.5" cy="6.6" r=".6"/><circle cx="14.5" cy="6.6" r=".6"/></svg>
+            <span><small data-i18n="dl.get">Télécharger pour</small>Android</span>
+          </a>
+          <a class="platform" href="https://apps.apple.com/app/kambou">
+            <svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+            <span><small data-i18n="dl.get">Télécharger pour</small>iPhone &amp; iPad</span>
+          </a>
+          <a class="platform" href="https://nextcloud.com/install/#install-clients">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            <span><small data-i18n="dl.get">Télécharger pour</small>Windows · macOS · Linux</span>
+          </a>
+          <a class="platform" href="https://app.kambou.com/">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.5 5.7 3.5 9s-1 6.3-3.5 9c-2.5-2.7-3.5-5.7-3.5-9s1-6.3 3.5-9z"/></svg>
+            <span><small data-i18n="dl.use">Utiliser sur le</small>Web</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY -->
+    <section class="section" id="why">
+      <div class="wrap why-grid">
+        <div>
+          <p class="kicker" data-i18n="why.kicker">Pourquoi Kambou</p>
+          <h2 data-i18n="why.title">La simplicité d'un cloud grand public, la liberté en plus</h2>
+          <p class="lead-sm" data-i18n="why.lead">Avec les services propriétaires, vos souvenirs dépendent d'un code que personne ne peut vérifier. Kambou fait le choix inverse : un logiciel libre et des standards ouverts, pour que vos données restent les vôtres.</p>
+          <ul class="checks">
+            <li data-i18n-html="why.c1"><b>Aucun enfermement :</b> exportez tout, à tout moment, dans des formats standards.</li>
+            <li data-i18n-html="why.c2"><b>Transparent :</b> le code de la plateforme est public et vérifiable.</li>
+            <li data-i18n-html="why.c3"><b>Compatible :</b> fonctionne avec les applications Nextcloud et les standards WebDAV, CalDAV et CardDAV.</li>
+          </ul>
+        </div>
+        <div class="compare" role="table" aria-label="Comparaison">
+          <div class="cmp-row cmp-head" role="row">
+            <span role="columnheader"></span>
+            <span role="columnheader" class="cmp-us"><img src="assets/mark.svg" alt="" width="20" height="20"> Kambou</span>
+            <span role="columnheader" data-i18n="cmp.them">Cloud propriétaire</span>
+          </div>
+          <div class="cmp-row" role="row"><span role="cell" data-i18n="cmp.r1">Synchro, partage, sauvegarde photos</span><span role="cell" class="yes">✓</span><span role="cell" class="yes">✓</span></div>
+          <div class="cmp-row" role="row"><span role="cell" data-i18n="cmp.r2">Applications mobiles et ordinateur</span><span role="cell" class="yes">✓</span><span role="cell" class="yes">✓</span></div>
+          <div class="cmp-row" role="row"><span role="cell" data-i18n="cmp.r3">Code source ouvert</span><span role="cell" class="yes">✓</span><span role="cell" class="no">—</span></div>
+          <div class="cmp-row" role="row"><span role="cell" data-i18n="cmp.r4">Standards ouverts (WebDAV…)</span><span role="cell" class="yes">✓</span><span role="cell" class="no">—</span></div>
+          <div class="cmp-row" role="row"><span role="cell" data-i18n="cmp.r5">Possibilité d'héberger soi-même</span><span role="cell" class="yes">✓</span><span role="cell" class="no">—</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="section section-tint" id="pricing">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker" data-i18n="pricing.kicker">Tarifs</p>
+          <h2 data-i18n="pricing.title">Démarrez gratuitement</h2>
+          <p data-i18n="pricing.lead">Prix annuels. Nos autres offres arrivent très prochainement.</p>
+        </header>
+        <div class="plans">
+          <article class="plan plan-featured">
+            <p class="badge" data-i18n="plan.badge">Offre de lancement</p>
+            <h3 data-i18n="plan.s100">100 Go</h3>
+            <p class="price"><s>14 €</s> <strong data-i18n="plan.free">1 an gratuit</strong></p>
+            <p class="plan-note" data-i18n="plan.note">Réservé aux 300 premiers abonnés, puis 14 €/an.</p>
+            <ul>
+              <li data-i18n="plan.i1">Toutes les fonctionnalités</li>
+              <li data-i18n="plan.i2">Applications mobiles et ordinateur</li>
+              <li data-i18n="plan.i3">Sauvegarde auto des photos</li>
+            </ul>
+            <a class="btn btn-primary" href="https://kambou.com/register" data-i18n="plan.cta">Démarrer</a>
+          </article>
+          <article class="plan plan-soon">
+            <h3 data-i18n="plan.s200">200 Go</h3>
+            <p class="price"><strong data-i18n="plan.soon">À venir</strong></p>
+            <p class="plan-note" data-i18n="plan.soonNote">Pour les grandes photothèques.</p>
+          </article>
+          <article class="plan plan-soon">
+            <h3 data-i18n="plan.s500">500 Go</h3>
+            <p class="price"><strong data-i18n="plan.soon">À venir</strong></p>
+            <p class="plan-note" data-i18n="plan.familyNote">Idéal pour toute la famille.</p>
+          </article>
+          <article class="plan plan-soon">
+            <h3 data-i18n="plan.payg">À la consommation</h3>
+            <p class="price"><strong data-i18n="plan.soon">À venir</strong></p>
+            <p class="plan-note" data-i18n="plan.paygNote">Ne payez que ce que vous utilisez.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="wrap narrow">
+        <header class="section-head">
+          <p class="kicker">FAQ</p>
+          <h2 data-i18n="faq.title">Questions fréquentes</h2>
+        </header>
+        <div class="faq">
+          <details>
+            <summary data-i18n="q1">Qu'est-ce que Kambou ?</summary>
+            <p data-i18n="a1">Kambou est un service de stockage en ligne pour vos fichiers et photos, comme les solutions grand public que vous connaissez déjà, mais basé sur Nextcloud, un logiciel libre et open source.</p>
+          </details>
+          <details>
+            <summary data-i18n="q2">Que veut dire « open source » pour moi ?</summary>
+            <p data-i18n="a2">Le code du logiciel est public : n'importe qui peut vérifier comment vos données sont traitées. Et comme Kambou utilise des standards ouverts, vous pouvez récupérer vos fichiers et partir quand vous le voulez.</p>
+          </details>
+          <details>
+            <summary data-i18n="q3">Puis-je utiliser Kambou sur plusieurs appareils ?</summary>
+            <p data-i18n="a3">Oui. Kambou fonctionne sur Android, iPhone et iPad, Windows, macOS, Linux et dans n'importe quel navigateur. Vos fichiers sont synchronisés partout.</p>
+          </details>
+          <details>
+            <summary data-i18n="q4">Que se passe-t-il après l'année gratuite ?</summary>
+            <p data-i18n="a4">L'offre 100 Go passe à 14 € par an. Vous serez prévenu avant toute facturation et pourrez exporter vos données ou supprimer votre compte à tout moment.</p>
+          </details>
+          <details>
+            <summary data-i18n="q5">Comment supprimer mon compte ?</summary>
+            <p data-i18n-html="a5">Rendez-vous sur la page <a href="https://kambou.com/deleteme">Suppression de compte</a>. Pensez à télécharger vos fichiers avant.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final-cta">
+      <div class="wrap final-inner">
+        <img src="assets/logo-white.svg" alt="" width="180" height="56">
+        <h2 data-i18n="final.title">Offrez à vos fichiers un cloud libre.</h2>
+        <a class="btn btn-light btn-lg" href="https://kambou.com/register" data-i18n="hero.cta">Commencer gratuitement</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <picture>
+          <source srcset="assets/logo-white.svg" media="(prefers-color-scheme: dark)">
+          <img src="assets/logo.svg" alt="Kambou" width="120" height="37">
+        </picture>
+        <p data-i18n-html="footer.powered">Propulsé par <a href="https://nextcloud.com">Nextcloud</a>, logiciel libre.</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="https://kambou.com/privacy" data-i18n="footer.privacy">Politique de confidentialité</a></li>
+        <li><a href="https://kambou.com/terms" data-i18n="footer.terms">Conditions d'utilisation</a></li>
+        <li><a href="https://kambou.com/deleteme" data-i18n="footer.delete">Suppression de compte</a></li>
+        <li><a href="https://kambou.com/help" data-i18n="footer.help">Support</a></li>
+      </ul>
+      <p class="copy">© <span data-year>2026</span> Kambou</p>
+    </div>
+  </footer>
+
+  <script src="main.js" defer></script>
+</body>
+</html>

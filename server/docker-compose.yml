@@ -1,0 +1,63 @@
+# Kambou server = stock Nextcloud image + branding mounted from dist/server.
+# Nothing inside the image is modified, so `docker compose pull && docker compose up -d`
+# upgrades Nextcloud and the hook re-applies the branding on start.
+#
+#   make server            # renders dist/server from brand/brand.json
+#   cp server/.env.example server/.env && edit it
+#   docker compose -f server/docker-compose.yml --env-file server/.env up -d
+name: kambou
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command: --transaction-isolation=READ-COMMITTED --log-bin=binlog --binlog-format=ROW
+    environment:
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in server/.env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in server/.env}
+    volumes:
+      - db:/var/lib/mysql
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  app:
+    image: ${NEXTCLOUD_IMAGE:-nextcloud:35-apache}
+    restart: unless-stopped
+    depends_on: [db, redis]
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    environment:
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      NEXTCLOUD_ADMIN_USER: ${ADMIN_USER:-admin}
+      NEXTCLOUD_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in server/.env}
+      NEXTCLOUD_TRUSTED_DOMAINS: ${TRUSTED_DOMAINS:-localhost}
+      OVERWRITEPROTOCOL: ${OVERWRITEPROTOCOL:-https}
+      KAMBOU_DISABLE_FIRSTRUNWIZARD: "1"
+    volumes:
+      - nextcloud:/var/www/html
+      # --- Kambou branding (read-only, outside the Nextcloud code) ---
+      - ../dist/server/themes/kambou:/var/www/html/themes/kambou:ro
+      - ../dist/server/assets:/opt/kambou/assets:ro
+      - ../dist/server/skeleton:/opt/kambou/skeleton:ro
+      - ../dist/server/hooks/before-starting/50-kambou-branding.sh:/docker-entrypoint-hooks.d/before-starting/50-kambou-branding.sh:ro
+      - ../dist/server/hooks/before-starting/50-kambou-branding.sh:/docker-entrypoint-hooks.d/post-installation/50-kambou-branding.sh:ro
+
+  cron:
+    image: ${NEXTCLOUD_IMAGE:-nextcloud:35-apache}
+    restart: unless-stopped
+    depends_on: [app]
+    entrypoint: /cron.sh
+    volumes:
+      - nextcloud:/var/www/html
+
+volumes:
+  db:
+  nextcloud:

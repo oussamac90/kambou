@@ -1,0 +1,77 @@
+name: Kambou branding
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1" # weekly: detect new upstream releases
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  # Apply the brand to the pinned upstream releases. Fails if an upstream
+  # change broke one of the anchors in tools/kambou.py.
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Server theme
+        run: python3 tools/kambou.py server && php -l dist/server/themes/kambou/defaults.php && sh -n dist/server/hooks/before-starting/50-kambou-branding.sh
+      - name: iOS patch (upstream pinned ref)
+        run: ios/prepare.sh
+      - name: Android overlay (upstream pinned ref)
+        run: |
+          REF=$(jq -r .android.upstream_ref brand/brand.json)
+          git clone --depth 1 --branch "$REF" "$(jq -r .android.upstream_repo brand/brand.json)" build/android-upstream
+          python3 tools/kambou.py android build/android-upstream
+      - name: Landing site
+        run: python3 tools/kambou.py landing
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kambou-web
+          path: |
+            dist/server
+            dist/landing
+
+  android-apk:
+    needs: verify
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: android-actions/setup-android@v3
+      - name: Build Kambou APK (debug, unsigned)
+        env:
+          GRADLE_TASK: assembleKambouDebug
+        run: android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kambou-android-debug
+          path: build/android-upstream/app/build/outputs/apk/kambou/**/*.apk
+
+  # Opens a PR bumping brand.json to the newest upstream releases. The PR runs
+  # `verify`, so you only merge once the branding still applies cleanly.
+  bump-upstream:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find latest upstream releases
+        run: |
+          A=$(git ls-remote --tags --refs https://github.com/nextcloud/android.git 'stable-*' | awk -F/ '{print $3}' | grep -E '^stable-[0-9.]+$' | sort -V | tail -1)
+          I=$(git ls-remote --heads https://github.com/nextcloud/ios.git 'stable-*' | awk -F/ '{print $3}' | grep -E '^stable-[0-9.]+$' | sort -V | tail -1)
+          jq --arg a "$A" --arg i "$I" '.android.upstream_ref=$a | .ios.upstream_ref=$i' brand/brand.json > /tmp/b.json
+          mv /tmp/b.json brand/brand.json
+          echo "ANDROID=$A" >> "$GITHUB_ENV"; echo "IOS=$I" >> "$GITHUB_ENV"
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: upstream-bump
+          title: "Bump upstream: Android ${{ env.ANDROID }}, iOS ${{ env.IOS }}"
+          commit-message: "Bump upstream Nextcloud releases (Android ${{ env.ANDROID }}, iOS ${{ env.IOS }})"
+          body: Automated bump of the upstream Nextcloud app releases in `brand/brand.json`. The `verify` job checks that the Kambou branding still applies.

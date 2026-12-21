@@ -1,0 +1,61 @@
+{
+  "$comment": "Single source of truth for the Kambou brand. Every platform script (server, android, ios, landing) reads this file. Change values here, never in upstream sources.",
+  "name": "Kambou",
+  "slug": "kambou",
+  "entity": "Kambou",
+  "slogan": "Votre cloud libre, simple et sécurisé",
+  "slogan_en": "Your open, simple and secure cloud",
+
+  "colors": {
+    "primary": "#3B7926",
+    "primary_dark": "#2C5C1C",
+    "accent": "#58AD32",
+    "light": "#87DD4E",
+    "ink": "#3E701C",
+    "background": "#58AD32",
+    "on_primary": "#FFFFFF"
+  },
+
+  "urls": {
+    "website": "https://kambou.com",
+    "server": "https://app.kambou.com",
+    "register": "https://kambou.com/register",
+    "help": "https://kambou.com/help",
+    "privacy": "https://kambou.com/privacy",
+    "terms": "https://kambou.com/terms",
+    "imprint": "",
+    "delete_account": "https://kambou.com/deleteme",
+    "source_code": "https://github.com/oussamac90/kambou",
+    "android_store": "https://play.google.com/store/apps/details?id=com.kambou.client",
+    "ios_store": "https://apps.apple.com/app/kambou",
+    "desktop_download": "https://kambou.com/#download",
+    "push_server": ""
+  },
+
+  "support_email": "support@kambou.com",
+
+  "android": {
+    "upstream_repo": "https://github.com/nextcloud/android.git",
+    "upstream_ref": "stable-35.0.2",
+    "base_flavor": "generic",
+    "application_id": "com.kambou.client",
+    "account_type": "kambou",
+    "authority_prefix": "com.kambou",
+    "login_scheme": "nc"
+  },
+
+  "ios": {
+    "upstream_repo": "https://github.com/nextcloud/ios.git",
+    "upstream_ref": "stable-35.2.2",
+    "bundle_id_prefix": "com.kambou",
+    "app_group": "group.com.kambou.cloud",
+    "apps_group": "group.com.kambou.apps",
+    "development_team": "",
+    "login_scheme": "nc"
+  },
+
+  "server": {
+    "upstream_image": "nextcloud:35-apache",
+    "theme_dir": "kambou"
+  }
+}
