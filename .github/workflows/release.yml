@@ -29,6 +29,11 @@ on:
         type: choice
         options: [draft, completed]
         default: draft
+      ios_runner:
+        description: "macOS runner (try macos-15-intel when Apple Silicon runners are out of capacity)"
+        type: choice
+        options: [macos-latest, macos-15, macos-15-intel]
+        default: macos-latest
 
 permissions:
   contents: read
@@ -81,7 +86,7 @@ jobs:
 
   ios:
     if: inputs.platforms != 'android'
-    runs-on: macos-latest
+    runs-on: ${{ inputs.ios_runner || 'macos-latest' }}
     env:
       HAS_ASC: ${{ secrets.ASC_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
     steps:
