@@ -95,6 +95,13 @@ jobs:
         run: echo "::notice::App Store Connect secrets missing - skipping iOS release."
       - uses: actions/checkout@v5
         if: env.HAS_ASC == 'true'
+      - name: Check the App Store Connect API key
+        if: env.HAS_ASC == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node tools/asc-check.mjs
       - name: Select the newest Xcode
         if: env.HAS_ASC == 'true'
         run: |
