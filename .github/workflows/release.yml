@@ -1,0 +1,132 @@
+name: Kambou release
+
+# Builds signed apps and uploads them to the stores:
+#   Android -> Google Play (internal testing track by default)
+#   iOS     -> App Store Connect / TestFlight
+# Each job skips itself (with a notice) until its secrets exist, so the
+# workflow is safe to run before the store accounts are ready.
+#
+# Secrets (repo Settings > Secrets and variables > Actions):
+#   Android: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
+#            ANDROID_KEY_PASSWORD, PLAY_SERVICE_ACCOUNT_JSON
+#   iOS:     ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID
+
+on:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: "Platforms to release"
+        type: choice
+        options: [both, android, ios]
+        default: both
+      play_track:
+        description: "Google Play track"
+        type: choice
+        options: [internal, alpha, beta, production]
+        default: internal
+      play_status:
+        description: "Play release status (use draft until the app's first manual release)"
+        type: choice
+        options: [draft, completed]
+        default: draft
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    if: inputs.platforms != 'ios'
+    runs-on: ubuntu-latest
+    env:
+      HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - name: Check secrets
+        if: env.HAS_SIGNING != 'true'
+        run: echo "::notice::Android signing secrets missing - skipping Android release."
+      - uses: actions/checkout@v5
+        if: env.HAS_SIGNING == 'true'
+      - uses: actions/setup-java@v5
+        if: env.HAS_SIGNING == 'true'
+        with: { distribution: temurin, java-version: "21" }
+      - name: Build signed app bundle
+        if: env.HAS_SIGNING == 'true'
+        env:
+          GRADLE_TASK: bundleKambouRelease
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KAMBOU_KEYSTORE: ${{ runner.temp }}/kambou-upload.jks
+          KAMBOU_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KAMBOU_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KAMBOU_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # Strictly increasing build number for the store (independent of upstream's)
+          export KAMBOU_VERSION_CODE=$((1000000000 + GITHUB_RUN_NUMBER))
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$KAMBOU_KEYSTORE"
+          android/build.sh
+          rm -f "$KAMBOU_KEYSTORE"
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_SIGNING == 'true'
+        with:
+          name: kambou-android-release
+          path: build/android-upstream/app/build/outputs/bundle/kambouRelease/*.aab
+      - name: Upload to Google Play
+        if: env.HAS_SIGNING == 'true' && env.HAS_PLAY == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.kambou.client
+          releaseFiles: build/android-upstream/app/build/outputs/bundle/kambouRelease/*.aab
+          track: ${{ inputs.play_track }}
+          status: ${{ inputs.play_status }}
+
+  ios:
+    if: inputs.platforms != 'android'
+    runs-on: macos-latest
+    env:
+      HAS_ASC: ${{ secrets.ASC_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
+    steps:
+      - name: Check secrets
+        if: env.HAS_ASC != 'true'
+        run: echo "::notice::App Store Connect secrets missing - skipping iOS release."
+      - uses: actions/checkout@v5
+        if: env.HAS_ASC == 'true'
+      - name: Prepare branded Xcode project
+        if: env.HAS_ASC == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          jq --arg t "$APPLE_TEAM_ID" '.ios.development_team=$t' brand/brand.json > /tmp/brand.json
+          cp /tmp/brand.json brand/brand.json
+          ios/prepare.sh
+      - name: Archive and upload to App Store Connect
+        if: env.HAS_ASC == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$ASC_KEY_P8" > "$KEY"
+          cd build/ios-upstream
+          # App version = upstream's; build number = this workflow's run number
+          VERSION=$(grep -o 'MARKETING_VERSION = [0-9][0-9.]*' Nextcloud.xcodeproj/project.pbxproj | awk '{print $3}' | sort -V | tail -1)
+          AUTH=(-allowProvisioningUpdates
+                -authenticationKeyPath "$KEY"
+                -authenticationKeyID "$ASC_KEY_ID"
+                -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild archive \
+            -project Nextcloud.xcodeproj -scheme Nextcloud \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Kambou.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            "${AUTH[@]}"
+          sed "s/__TEAM_ID__/$APPLE_TEAM_ID/" "$GITHUB_WORKSPACE/ios/ExportOptions.plist" > "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Kambou.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            "${AUTH[@]}"
+          rm -f "$KEY"
+          echo "::notice::Kambou $VERSION ($GITHUB_RUN_NUMBER) uploaded to App Store Connect - it appears in TestFlight after Apple's processing."

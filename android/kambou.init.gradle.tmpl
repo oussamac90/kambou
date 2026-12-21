@@ -22,6 +22,11 @@ gradle.beforeProject { p ->
         android.productFlavors.create('kambou') { f ->
             f.dimension = 'default'
             f.applicationId = kambouAppId
+            // Store uploads need a strictly increasing versionCode; CI sets it.
+            def vc = System.getenv('KAMBOU_VERSION_CODE')
+            if (vc) {
+                f.versionCode = vc.toInteger()
+            }
         }
         def ss = android.sourceSets.maybeCreate('kambou')
         // Same layout as upstream flavors: .java and .kt files live in src/<flavor>/java

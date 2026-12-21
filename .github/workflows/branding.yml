@@ -18,7 +18,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Server theme
         run: python3 tools/kambou.py server && php -l dist/server/themes/kambou/defaults.php && sh -n dist/server/hooks/before-starting/50-kambou-branding.sh
       - name: iOS patch (upstream pinned ref)
@@ -42,10 +42,9 @@ jobs:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: "21" }
-      - uses: android-actions/setup-android@v3
       - name: Build Kambou APK (debug, unsigned)
         env:
           GRADLE_TASK: assembleKambouDebug
@@ -61,7 +60,7 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Find latest upstream releases
         run: |
           A=$(git ls-remote --tags --refs https://github.com/nextcloud/android.git 'stable-*' | awk -F/ '{print $3}' | grep -E '^stable-[0-9.]+$' | sort -V | tail -1)
