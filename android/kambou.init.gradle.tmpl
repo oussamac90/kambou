@@ -29,9 +29,15 @@ gradle.beforeProject { p ->
             }
         }
         def ss = android.sourceSets.maybeCreate('kambou')
-        // Same layout as upstream flavors: .java and .kt files live in src/<flavor>/java
+        // Same layout as upstream flavors: .java and .kt files live in src/<flavor>/java.
+        // AGP 9 compiles Kotlin from its own `kotlin` source set, so add the dir to both.
         def baseSrc = p.file('src/' + baseFlavor + '/java')
         ss.java.srcDir(baseSrc)
+        try {
+            ss.kotlin.srcDir(baseSrc)
+        } catch (MissingPropertyException ignored) {
+            // older AGP: Kotlin files are picked up from java dirs
+        }
         def baseManifest = p.file('src/' + baseFlavor + '/AndroidManifest.xml')
         if (baseManifest.exists()) {
             ss.manifest.srcFile(baseManifest)
