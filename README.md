@@ -65,6 +65,14 @@ make landing-serve # preview on http://localhost:8000
 make assets        # regenerate icons/logos after editing brand.json or the logo
 ```
 
+## Releasing to the stores
+
+`.github/workflows/release.yml` builds a signed Android App Bundle and uploads it to
+Google Play, then archives the iOS app and uploads it to App Store Connect/TestFlight.
+Signing is automatic: on iOS, Xcode manages certificates using an App Store Connect
+API key. Run it from the Actions tab. Each platform skips itself until its secrets
+exist. The one-time account and key setup is in [docs/STORE_SETUP.md](docs/STORE_SETUP.md).
+
 ## Layout
 
 ```
@@ -75,9 +83,10 @@ tools/build-assets.mjs      asset generator (Node + Playwright)
 tools/kambou.py             applies the brand: server | android | ios | landing
 server/                     docker-compose, theme templates, hook, starter files
 android/                    init-script template, build.sh
-ios/                        prepare.sh
+ios/                        prepare.sh, ExportOptions.plist
 landing/                    landing-site sources
-.github/workflows/          verify branding, build APK, weekly upstream bump
+docs/STORE_SETUP.md         one-time store accounts and secrets
+.github/workflows/          verify branding, build APK, weekly upstream bump, store release
 ```
 
 ## Before publishing the apps: checklist

@@ -1,0 +1,92 @@
+# Store setup: the one-time steps only a human can do
+
+Once these are done, the **Kambou release** workflow (Actions tab → *Kambou release*
+→ *Run workflow*) builds, signs and uploads both apps with no further manual work.
+Every secret goes in **GitHub → repo Settings → Secrets and variables → Actions →
+New repository secret**. Never paste them in a chat or commit them.
+
+| Secret | Where it comes from |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | Provided by Claude (`kambou-android-secrets.txt`) |
+| `ANDROID_KEYSTORE_PASSWORD` | same file |
+| `ANDROID_KEY_ALIAS` | same file (`kambou-upload`) |
+| `ANDROID_KEY_PASSWORD` | same file |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Google Cloud, step A5 |
+| `APPLE_TEAM_ID` | Apple Developer, step B2 |
+| `ASC_KEY_ID` | App Store Connect, step B3 |
+| `ASC_ISSUER_ID` | App Store Connect, step B3 |
+| `ASC_KEY_P8` | App Store Connect, step B3 |
+
+---
+
+## A. Google Play
+
+**A1. Developer account.** Sign up at <https://play.google.com/console/signup>.
+Choose **Organization** if you have a company: it needs a free D-U-N-S number but can
+publish right away. A **Personal** account must first run a closed test with at least
+12 testers for 14 days before it can publish to everyone.
+
+**A2. Create the app.** Play Console → *Create app*:
+name `Kambou`, default language *French (France)*, *App*, *Free*, accept the declarations.
+
+**A3. Android signing secrets.** Add the 4 `ANDROID_*` secrets from
+`kambou-android-secrets.txt` exactly as written. Save that file and
+`kambou-upload.jks` in a password manager. (If the key is ever lost, Google can
+reset it, because Play App Signing keeps the real signing key.)
+
+**A4. First upload (Google requires it by hand).**
+1. GitHub → Actions → *Kambou release* → *Run workflow*: platforms `android`.
+2. When it finishes, open the run and download the `kambou-android-release` artifact
+   (a zip containing `app-kambou-release.aab`).
+3. Play Console → Kambou → *Test and release → Testing → Internal testing* →
+   *Create new release*. When asked about app signing, keep **"Let Google manage
+   and protect your app signing key"**. Upload the `.aab`, then *Save*.
+
+**A5. API access for automatic uploads.**
+1. <https://console.cloud.google.com> → create a project named `kambou`.
+2. *APIs & Services → Library* → search **Google Play Android Developer API** → *Enable*.
+3. *IAM & Admin → Service accounts → Create service account*, named `kambou-ci`.
+   You can skip the optional role steps.
+4. Open it → *Keys → Add key → Create new key → JSON*. A file downloads.
+5. Play Console → *Users and permissions → Invite new users* → paste the service
+   account's email (`kambou-ci@….iam.gserviceaccount.com`) → *App permissions* → add
+   **Kambou** → tick *Release apps to testing tracks* and *Release to production…* →
+   *Invite user*.
+6. Add the secret `PLAY_SERVICE_ACCOUNT_JSON` with the **full contents** of the JSON file.
+
+## B. Apple App Store
+
+**B1. Developer account.** Enroll at <https://developer.apple.com/programs/enroll/>
+as an organization (needs D-U-N-S, the store shows "Kambou") or as an individual
+(the store shows your own name).
+
+**B2. Team ID.** <https://developer.apple.com/account> → *Membership details* →
+copy the **Team ID** → secret `APPLE_TEAM_ID`.
+
+**B3. API key.** <https://appstoreconnect.apple.com> → *Users and Access →
+Integrations → App Store Connect API → Team Keys* (click *Request Access* the first
+time) → *Generate API Key*: name `kambou-ci`, access **Admin**. Admin is needed so
+the build can create signing certificates and register the app IDs automatically.
+- Copy the **Issuer ID** (above the list) → secret `ASC_ISSUER_ID`
+- Copy the key's **Key ID** → secret `ASC_KEY_ID`
+- *Download* the `.p8` file (it can only be downloaded once), open it in a text
+  editor and paste **everything**, including the `-----BEGIN/END PRIVATE KEY-----`
+  lines → secret `ASC_KEY_P8`
+
+**B4. First build, then the app record (Apple doesn't let the API create it).**
+1. GitHub → Actions → *Kambou release* → *Run workflow*: platforms `ios`.
+   This registers the app IDs and app groups. The upload step at the end fails
+   because the app doesn't exist in App Store Connect yet. That's expected.
+2. App Store Connect → *Apps → + → New App*: platform iOS, name `Kambou`, primary
+   language *French*, bundle ID **com.kambou.client**, SKU `kambou-ios`, full access.
+3. Run the workflow again. The build then shows up in **TestFlight** after Apple's
+   processing (about 15–30 minutes).
+
+## C. After that
+
+Tell Claude it's done. From then on, Claude handles builds, uploads, store listing
+text and screenshots, and the weekly Nextcloud updates. You'll be asked for:
+- the privacy / data-safety / content-rating questionnaires in both consoles
+  (Claude drafts every answer for you to copy),
+- a demo account on app.kambou.com for Apple's reviewers,
+- pressing "release" for production if you want to keep that control.
