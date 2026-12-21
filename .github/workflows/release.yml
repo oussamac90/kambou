@@ -30,9 +30,9 @@ on:
         options: [draft, completed]
         default: draft
       ios_runner:
-        description: "macOS runner (try macos-15-intel when Apple Silicon runners are out of capacity)"
+        description: "macOS runner (Apple Silicon; the build needs Xcode 26.4+ / Swift 6.3)"
         type: choice
-        options: [macos-latest, macos-15, macos-15-intel]
+        options: [macos-latest, macos-26]
         default: macos-latest
 
 permissions:
