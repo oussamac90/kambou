@@ -55,10 +55,6 @@ if (teamSecret && seeds.length) {
     process.exit(1);
   }
 }
-const ids = (json.data || []).map(b => b.attributes.identifier).filter(x => x.startsWith('com.kambou'));
-// Role probes: certificates need provisioning access; users list needs Admin.
-for (const [path, what] of [['/v1/certificates?limit=1', 'certificates (provisioning access)'], ['/v1/users?limit=1', 'users (Admin role)']]) {
-  const r = await fetch('https://api.appstoreconnect.apple.com' + path, { headers: { Authorization: `Bearer ${head}.${body}.${sig}` } });
-  console.log(`Key can read ${what}: ${r.ok ? 'yes' : 'no (HTTP ' + r.status + ')'}`);
-}
-console.log(`App Store Connect API key OK. Registered Kambou bundle IDs: ${ids.length ? ids.join(', ') : 'none yet'}`);
+// The repo is public, so its logs are too: print counts, not identifiers.
+const n = (json.data || []).filter(b => b.attributes.identifier.startsWith('com.kambou')).length;
+console.log(`App Store Connect API key OK (${n} com.kambou.* bundle IDs registered).`);
