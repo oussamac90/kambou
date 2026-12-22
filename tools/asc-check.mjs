@@ -14,6 +14,20 @@ let key;
 try { key = crypto.createPrivateKey(p8); } catch (e) { problems.push('ASC_KEY_P8 is not a readable private key: ' + e.message); }
 if (problems.length) { problems.forEach(p => console.log('::error::' + p)); process.exit(1); }
 
+// Write a normalized copy (LF line endings, trailing newline) for xcodebuild.
+if (process.env.ASC_KEY_OUT) {
+  const fs = await import('node:fs');
+  fs.writeFileSync(process.env.ASC_KEY_OUT, p8 + '\n', { mode: 0o600 });
+}
+const raw = process.env.ASC_KEY_P8 || '';
+if (raw.includes('\r')) console.log('::warning::ASC_KEY_P8 has Windows line endings (normalized for this build).');
+if (raw !== raw.trim()) console.log('::warning::ASC_KEY_P8 has leading/trailing whitespace (normalized for this build).');
+if (process.env.ASC_KEY_ID !== id || process.env.ASC_ISSUER_ID !== iss) console.log('::warning::ASC_KEY_ID or ASC_ISSUER_ID has surrounding whitespace (trimmed for this build).');
+if (process.env.GITHUB_ENV) {
+  const fs = await import('node:fs');
+  fs.appendFileSync(process.env.GITHUB_ENV, `ASC_KEY_ID_CLEAN=${id}\nASC_ISSUER_ID_CLEAN=${iss}\n`);
+}
+
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const now = Math.floor(Date.now() / 1000);
 const head = b64({ alg: 'ES256', kid: id, typ: 'JWT' });
@@ -32,4 +46,9 @@ if (!res.ok) {
   process.exit(1);
 }
 const ids = (json.data || []).map(b => b.attributes.identifier).filter(x => x.startsWith('com.kambou'));
+// Role probes: certificates need provisioning access; users list needs Admin.
+for (const [path, what] of [['/v1/certificates?limit=1', 'certificates (provisioning access)'], ['/v1/users?limit=1', 'users (Admin role)']]) {
+  const r = await fetch('https://api.appstoreconnect.apple.com' + path, { headers: { Authorization: `Bearer ${head}.${body}.${sig}` } });
+  console.log(`Key can read ${what}: ${r.ok ? 'yes' : 'no (HTTP ' + r.status + ')'}`);
+}
 console.log(`App Store Connect API key OK. Registered Kambou bundle IDs: ${ids.length ? ids.join(', ') : 'none yet'}`);

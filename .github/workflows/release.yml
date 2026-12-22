@@ -101,7 +101,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: node tools/asc-check.mjs
+        run: ASC_KEY_OUT="$RUNNER_TEMP/AuthKey.p8" node tools/asc-check.mjs
       - name: Select the newest Xcode
         if: env.HAS_ASC == 'true'
         run: |
@@ -122,12 +122,12 @@ jobs:
         if: env.HAS_ASC == 'true'
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          KEY="$RUNNER_TEMP/AuthKey.p8"
-          printf '%s' "$ASC_KEY_P8" > "$KEY"
+          APPLE_TEAM_ID=$(echo "$APPLE_TEAM_ID" | tr -d '[:space:]')
+          # Normalized key + trimmed IDs written by the key check step
+          ASC_KEY_ID="$ASC_KEY_ID_CLEAN"; ASC_ISSUER_ID="$ASC_ISSUER_ID_CLEAN"
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"   # Apple's own file naming
+          mv "$RUNNER_TEMP/AuthKey.p8" "$KEY"
           cd build/ios-upstream
           # App version = upstream's; build number = this workflow's run number
           VERSION=$(grep -o 'MARKETING_VERSION = [0-9][0-9.]*' Nextcloud.xcodeproj/project.pbxproj | awk '{print $3}' | sort -V | tail -1)
