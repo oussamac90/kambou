@@ -45,6 +45,16 @@ if (!res.ok) {
   if (res.status === 401) console.log('::error::Apple rejects the key: check that ASC_KEY_ID matches the .p8 file, that ASC_ISSUER_ID is the Issuer ID shown above the Team Keys list (not a key ID), that the key is a Team key (not an Individual key) and has not been revoked.');
   process.exit(1);
 }
+const teamSecret = (process.env.APPLE_TEAM_ID || '').trim();
+const seeds = [...new Set((json.data || []).map(b => b.attributes.seedId).filter(Boolean))];
+if (teamSecret && seeds.length) {
+  if (seeds.includes(teamSecret)) console.log('APPLE_TEAM_ID matches the team that owns this API key.');
+  else {
+    const mask = t => t.slice(0, 2) + '******' + t.slice(-2);
+    console.log(`::error::APPLE_TEAM_ID (${mask(teamSecret)}) is not the team that owns this API key (${seeds.map(mask).join(', ')}). Use the Team ID of the same team the key was created in (developer.apple.com > Membership details).`);
+    process.exit(1);
+  }
+}
 const ids = (json.data || []).map(b => b.attributes.identifier).filter(x => x.startsWith('com.kambou'));
 // Role probes: certificates need provisioning access; users list needs Admin.
 for (const [path, what] of [['/v1/certificates?limit=1', 'certificates (provisioning access)'], ['/v1/users?limit=1', 'users (Admin role)']]) {
