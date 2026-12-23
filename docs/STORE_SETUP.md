@@ -16,6 +16,7 @@ New repository secret**. Never paste them in a chat or commit them.
 | `ASC_KEY_ID` | App Store Connect, step B3 |
 | `ASC_ISSUER_ID` | App Store Connect, step B3 |
 | `ASC_KEY_P8` | App Store Connect, step B3 |
+| `IOS_DIST_KEY` | Provided by Claude (`kambou-ios-distribution.key`), step B4 |
 
 ---
 
@@ -73,13 +74,32 @@ the build can create signing certificates and register the app IDs automatically
   editor and paste **everything**, including the `-----BEGIN/END PRIVATE KEY-----`
   lines → secret `ASC_KEY_P8`
 
-**B4. First build, then the app record (Apple doesn't let the API create it).**
+**B4. Distribution key.** Claude gives you `kambou-ios-distribution.key`. Open it
+in a text editor and paste everything, including the `-----BEGIN/END PRIVATE KEY-----`
+lines → secret `IOS_DIST_KEY`. Keep the file in a password manager. The build uses
+it to create and reuse the *Apple Distribution* certificate through the API.
+
+> Signing goes through the App Store Connect API (`tools/ios-signing.mjs`), not
+> Xcode's automatic signing: with this team, Xcode's cloud signing kept answering
+> "Authentication failed" while the same key worked with the API.
+
+**B5. First build: app IDs and app groups.**
 1. GitHub → Actions → *Kambou release* → *Run workflow*: platforms `ios`.
-   This registers the app IDs and app groups. The upload step at the end fails
-   because the app doesn't exist in App Store Connect yet. That's expected.
-2. App Store Connect → *Apps → + → New App*: platform iOS, name `Kambou`, primary
+   The build registers the 9 app IDs (`com.kambou.client` and its extensions) and
+   turns on *App Groups* for them, then stops with a list of app groups to tick,
+   because Apple's API can't link app groups to app IDs.
+2. <https://developer.apple.com/account/resources/identifiers/list/applicationGroup>
+   → **+** → *App Groups*: create `group.com.kambou.cloud` (description `Kambou`),
+   then `group.com.kambou.apps` (description `Kambou apps`).
+3. *Identifiers* → *App IDs*: open each `com.kambou.client…` identifier →
+   *App Groups* → *Configure* (or *Edit*) → tick `group.com.kambou.cloud`
+   (and also `group.com.kambou.apps` for `com.kambou.client` itself) →
+   *Continue* → *Save*. 9 identifiers in all.
+
+**B6. The app record (Apple doesn't let the API create it).**
+1. App Store Connect → *Apps → + → New App*: platform iOS, name `Kambou`, primary
    language *French*, bundle ID **com.kambou.client**, SKU `kambou-ios`, full access.
-3. Run the workflow again. The build then shows up in **TestFlight** after Apple's
+2. Run the workflow again. The build then shows up in **TestFlight** after Apple's
    processing (about 15–30 minutes).
 
 ## C. After that

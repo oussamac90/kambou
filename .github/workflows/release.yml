@@ -9,7 +9,8 @@ name: Kambou release
 # Secrets (repo Settings > Secrets and variables > Actions):
 #   Android: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
 #            ANDROID_KEY_PASSWORD, PLAY_SERVICE_ACCOUNT_JSON
-#   iOS:     ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID
+#   iOS:     ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID,
+#            IOS_DIST_KEY (Apple Distribution private key, PEM)
 
 on:
   workflow_dispatch:
@@ -119,35 +120,93 @@ jobs:
           jq --arg t "$APPLE_TEAM_ID" '.ios.development_team=$t' brand/brand.json > /tmp/brand.json
           cp /tmp/brand.json brand/brand.json
           ios/prepare.sh
-      - name: Archive and upload to App Store Connect
+      - name: Certificates and profiles (App Store Connect API)
+        if: env.HAS_ASC == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          IOS_DIST_KEY: ${{ secrets.IOS_DIST_KEY }}
+        run: |
+          if [ -z "$IOS_DIST_KEY" ]; then
+            echo "::error::Secret IOS_DIST_KEY is missing (the Apple Distribution private key, see docs/STORE_SETUP.md)."
+            exit 1
+          fi
+          S="$RUNNER_TEMP/signing"; mkdir -p "$S"; chmod 700 "$S"
+          printf '%s\n' "$IOS_DIST_KEY" | tr -d '\r' > "$S/dist.key"
+          /usr/bin/openssl req -new -key "$S/dist.key" -subj "/CN=Kambou/O=Kambou/C=FR" -out "$S/dist.csr"
+          IOS_DIST_KEY_FILE="$S/dist.key" IOS_DIST_CSR_FILE="$S/dist.csr" \
+            node tools/ios-signing.mjs build/ios-upstream "$S"
+          # Temporary keychain with the distribution identity
+          KC="$RUNNER_TEMP/kambou.keychain-db"; KCPW=$(openssl rand -hex 16)
+          security create-keychain -p "$KCPW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPW" "$KC"
+          openssl x509 -inform DER -in "$S/dist.cer" -out "$S/dist.pem"
+          P12PW=$(openssl rand -hex 16)
+          # macOS's keychain wants legacy p12 encryption (OpenSSL 3 needs -legacy, LibreSSL doesn't know it)
+          /usr/bin/openssl pkcs12 -export -legacy -inkey "$S/dist.key" -in "$S/dist.pem" -out "$S/dist.p12" -passout "pass:$P12PW" 2>/dev/null \
+            || /usr/bin/openssl pkcs12 -export -inkey "$S/dist.key" -in "$S/dist.pem" -out "$S/dist.p12" -passout "pass:$P12PW"
+          security import "$S/dist.p12" -k "$KC" -P "$P12PW" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCPW" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$KC"
+          rm -f "$S/dist.key" "$S/dist.p12"
+          # Install the profiles where every Xcode version looks
+          for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$d"; cp "$S"/profiles/*.mobileprovision "$d/"
+          done
+          python3 tools/ios-manual-signing.py build/ios-upstream "$S/signing.json"
+      - name: Archive
         if: env.HAS_ASC == 'true'
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           APPLE_TEAM_ID=$(echo "$APPLE_TEAM_ID" | tr -d '[:space:]')
-          # Normalized key + trimmed IDs written by the key check step
-          ASC_KEY_ID="$ASC_KEY_ID_CLEAN"; ASC_ISSUER_ID="$ASC_ISSUER_ID_CLEAN"
-          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"   # Apple's own file naming
-          mv "$RUNNER_TEMP/AuthKey.p8" "$KEY"
           cd build/ios-upstream
           # App version = upstream's; build number = this workflow's run number
           VERSION=$(grep -o 'MARKETING_VERSION = [0-9][0-9.]*' Nextcloud.xcodeproj/project.pbxproj | awk '{print $3}' | sort -V | tail -1)
-          AUTH=(-allowProvisioningUpdates
-                -authenticationKeyPath "$KEY"
-                -authenticationKeyID "$ASC_KEY_ID"
-                -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           xcodebuild archive \
             -project Nextcloud.xcodeproj -scheme Nextcloud \
             -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Kambou.xcarchive" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
-            "${AUTH[@]}"
-          sed "s/__TEAM_ID__/$APPLE_TEAM_ID/" "$GITHUB_WORKSPACE/ios/ExportOptions.plist" > "$RUNNER_TEMP/ExportOptions.plist"
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+      - name: Export the .ipa
+        if: env.HAS_ASC == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          APPLE_TEAM_ID=$(echo "$APPLE_TEAM_ID" | tr -d '[:space:]')
+          python3 - "$RUNNER_TEMP/signing/signing.json" "$APPLE_TEAM_ID" "$RUNNER_TEMP/ExportOptions.plist" <<'PY'
+          import json, plistlib, sys
+          signing, team, out = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
+          plistlib.dump({
+              "method": "app-store-connect", "destination": "export",
+              "signingStyle": "manual", "teamID": team,
+              "signingCertificate": "Apple Distribution",
+              "provisioningProfiles": {k: v["name"] for k, v in signing.items()},
+              "uploadSymbols": True, "manageAppVersionAndBuildNumber": False,
+          }, open(out, "wb"))
+          PY
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/Kambou.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export" \
-            "${AUTH[@]}"
-          rm -f "$KEY"
+            -exportPath "$RUNNER_TEMP/export"
+          ls -la "$RUNNER_TEMP/export"
+      - name: Upload to App Store Connect
+        if: env.HAS_ASC == 'true'
+        run: |
+          # altool authenticates with the App Store Connect API key
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          mv "$RUNNER_TEMP/AuthKey.p8" "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID_CLEAN.p8"
+          IPA=$(ls "$RUNNER_TEMP"/export/*.ipa | head -1)
+          xcrun altool --upload-app -f "$IPA" -t ios \
+            --apiKey "$ASC_KEY_ID_CLEAN" --apiIssuer "$ASC_ISSUER_ID_CLEAN"
           echo "::notice::Kambou $VERSION ($GITHUB_RUN_NUMBER) uploaded to App Store Connect - it appears in TestFlight after Apple's processing."
+      - name: Clean up signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/kambou.keychain-db" 2>/dev/null || true
+          rm -rf "$RUNNER_TEMP/signing" "$HOME/.appstoreconnect" "$RUNNER_TEMP/AuthKey.p8"

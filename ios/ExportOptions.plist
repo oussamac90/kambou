@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Export the archive and upload it straight to App Store Connect (TestFlight).
-     Signing is automatic: Xcode creates/renews certificates and profiles with the
-     App Store Connect API key passed on the command line. -->
+<!-- For local exports with Xcode's automatic signing (replace __TEAM_ID__).
+     The release workflow writes its own export options for manual signing
+     with the profiles made by tools/ios-signing.mjs. -->
 <plist version="1.0">
 <dict>
 	<key>method</key>

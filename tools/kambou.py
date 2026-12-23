@@ -288,6 +288,10 @@ def cmd_ios(args) -> None:
         t = f.read_text(encoding="utf-8")
         t = t.replace(upstream_keychain, keychain)
         t = t.replace(upstream_group, i["app_group"]).replace("group.com.nextcloud.apps", i["apps_group"])
+        if not u["push_server"]:
+            # No push proxy for Kambou: drop the push entitlement so the App Store
+            # profile doesn't need the Push Notifications capability.
+            t = re.sub(r"\s*<key>aps-environment</key>\s*<string>[^<]*</string>", "", t)
         f.write_text(t, encoding="utf-8")
 
     # 3. Bundle identifiers / team in the Xcode project.
