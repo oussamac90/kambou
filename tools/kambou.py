@@ -291,6 +291,11 @@ def cmd_ios(args) -> None:
         code = i.get("export_compliance_code", "")
         rx = r"\s*<key>ITSEncryptionExportComplianceCode</key>\s*<string>[^<]*</string>"
         t = re.sub(rx, (f"\n\t<key>ITSEncryptionExportComplianceCode</key>\n\t<string>{code}</string>" if code else ""), t)
+        # Encryption declaration (a legal choice for the publisher): null keeps upstream's value.
+        nonexempt = i.get("uses_non_exempt_encryption")
+        if nonexempt is not None:
+            t = re.sub(r"(<key>ITSAppUsesNonExemptEncryption</key>\s*)<(?:true|false)/>",
+                       rf"\g<1><{'true' if nonexempt else 'false'}/>", t)
         f.write_text(t, encoding="utf-8")
     for f in sorted(brand_dir.glob("*.entitlements")):
         t = f.read_text(encoding="utf-8")
