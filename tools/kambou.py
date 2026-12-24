@@ -268,6 +268,8 @@ def cmd_ios(args) -> None:
                      lambda m, v=val: m.group(1) + swift_str(v), f"NCBrandOptions.{key}")
     s = sub_once(s, r'(\bvar disable_show_more_nextcloud_apps_in_settings: Bool = )\w+', r"\1true",
                  "disable_show_more_nextcloud_apps_in_settings")
+    # No crash reporting to Nextcloud's Firebase project (privacy; see step 3b).
+    s = sub_once(s, r'(\bvar disable_crash_service: Bool = )\w+', r"\1true", "disable_crash_service")
     s = sub_once(s, r'(\blet customer: UIColor = )UIColor\([^)]*\)[^\n]*',
                  lambda m: m.group(1) + hex_to_uicolor(c["primary"]) + f" // {BRAND['name']}: {c['primary']}",
                  "NCBrandColor.customer")
@@ -302,7 +304,16 @@ def cmd_ios(args) -> None:
                  rf"\g<1>{bundle}", "extension bundle ids", count=0)
     if i["development_team"]:
         p = re.sub(r"DEVELOPMENT_TEAM = \w+;", f'DEVELOPMENT_TEAM = {i["development_team"]};', p)
+    # 3b. Firebase/Crashlytics stays off (disable_crash_service above), so skip
+    # the dSYM upload phase and give the build the placeholder config file it
+    # bundles (upstream keeps the real one out of git and uses Firebase's mock in CI).
+    p = sub_once(p, r'\\"\$\{BUILD_DIR%/Build/\*\}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\\"',
+                 lambda m: 'echo \\"Kambou: crash reporting disabled, skipping Crashlytics dSYM upload\\"',
+                 "Crashlytics dSYM upload phase")
     pbx.write_text(p, encoding="utf-8")
+    gsi = up / "GoogleService-Info.plist"
+    if not gsi.exists():
+        gsi.write_text(GOOGLE_SERVICE_PLACEHOLDER.replace("__BUNDLE__", bundle), encoding="utf-8")
 
     # 4. Images.
     xc = brand_dir / "Custom.xcassets"
@@ -318,6 +329,27 @@ def cmd_ios(args) -> None:
         raise BrandingError(f"upstream identifiers left in: {leftovers}")
     log(f"iOS branding applied to {up}")
     log("open Nextcloud.xcodeproj, select your team, then Product > Archive")
+
+
+GOOGLE_SERVICE_PLACEHOLDER = """<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Placeholder written by tools/kambou.py: Firebase is never configured in Kambou builds. -->
+<plist version="1.0">
+<dict>
+	<key>API_KEY</key><string>AIzaSyKambouPlaceholderNotUsed000000000</string>
+	<key>GCM_SENDER_ID</key><string>000000000000</string>
+	<key>PLIST_VERSION</key><string>1</string>
+	<key>BUNDLE_ID</key><string>__BUNDLE__</string>
+	<key>PROJECT_ID</key><string>kambou-placeholder</string>
+	<key>GOOGLE_APP_ID</key><string>1:000000000000:ios:0000000000000000</string>
+	<key>IS_ADS_ENABLED</key><false/>
+	<key>IS_ANALYTICS_ENABLED</key><false/>
+	<key>IS_APPINVITE_ENABLED</key><false/>
+	<key>IS_GCM_ENABLED</key><false/>
+	<key>IS_SIGNIN_ENABLED</key><false/>
+</dict>
+</plist>
+"""
 
 
 # ---------------------------------------------------------------------------
