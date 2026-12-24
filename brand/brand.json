@@ -51,7 +51,8 @@
     "app_group": "group.com.kambou.cloud",
     "apps_group": "group.com.kambou.apps",
     "development_team": "",
-    "login_scheme": "nc"
+    "login_scheme": "nc",
+    "export_compliance_code": ""
   },
 
   "server": {

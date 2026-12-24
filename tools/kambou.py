@@ -285,6 +285,12 @@ def cmd_ios(args) -> None:
         t = t.replace(upstream_group, i["app_group"])
         t = t.replace("<string>it.twsweb.Nextcloud</string>", f"<string>{bundle}</string>")
         t = t.replace("https://cloud.nextcloud.com", u["server"])
+        # Nextcloud's export compliance code belongs to Nextcloud's App Store
+        # account. Use Kambou's own (ios.export_compliance_code) or drop it, in
+        # which case App Store Connect asks the compliance questions per build.
+        code = i.get("export_compliance_code", "")
+        rx = r"\s*<key>ITSEncryptionExportComplianceCode</key>\s*<string>[^<]*</string>"
+        t = re.sub(rx, (f"\n\t<key>ITSEncryptionExportComplianceCode</key>\n\t<string>{code}</string>" if code else ""), t)
         f.write_text(t, encoding="utf-8")
     for f in sorted(brand_dir.glob("*.entitlements")):
         t = f.read_text(encoding="utf-8")
