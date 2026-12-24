@@ -31,10 +31,10 @@ on:
         options: [draft, completed]
         default: draft
       ios_runner:
-        description: "macOS runner (Apple Silicon; the build needs Xcode 26.4+ / Swift 6.3)"
+        description: "macOS runner (upstream needs the Xcode 27 SDK)"
         type: choice
-        options: [macos-latest, macos-26]
-        default: macos-latest
+        options: [xcode-27, macos-latest, macos-26]
+        default: xcode-27
 
 permissions:
   contents: read
@@ -87,7 +87,7 @@ jobs:
 
   ios:
     if: inputs.platforms != 'android'
-    runs-on: ${{ inputs.ios_runner || 'macos-latest' }}
+    runs-on: ${{ inputs.ios_runner || 'xcode-27' }}
     env:
       HAS_ASC: ${{ secrets.ASC_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
     steps:
