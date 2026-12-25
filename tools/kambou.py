@@ -270,10 +270,36 @@ def cmd_ios(args) -> None:
                  "disable_show_more_nextcloud_apps_in_settings")
     # No crash reporting to Nextcloud's Firebase project (privacy; see step 3b).
     s = sub_once(s, r'(\bvar disable_crash_service: Bool = )\w+', r"\1true", "disable_crash_service")
+    # Kambou-only switch: no end-to-end encrypted folders (see step 1b).
+    s = sub_once(s, r'(\n(\s*)var disable_crash_service: Bool = \w+\n)',
+                 lambda m: m.group(1) + f'{m.group(2)}var disable_e2ee: Bool = {"true" if i.get("disable_e2ee") else "false"} // {BRAND["name"]}\n',
+                 "disable_e2ee option")
     s = sub_once(s, r'(\blet customer: UIColor = )UIColor\([^)]*\)[^\n]*',
                  lambda m: m.group(1) + hex_to_uicolor(c["primary"]) + f" // {BRAND['name']}: {c['primary']}",
                  "NCBrandColor.customer")
     ncbrand.write_text(s, encoding="utf-8")
+
+    # 1b. End-to-end encryption off when ios.disable_e2ee: the app then never
+    # holds E2EE keys and doesn't offer the setup (export-compliance reasons).
+    # Anchored edits, guarded by NCBrandOptions.shared.disable_e2ee.
+    guard = "!NCBrandOptions.shared.disable_e2ee"
+    e2ee_edits = [
+        ("iOSClient/Settings/NCPreferences.swift",
+         r"(func isEndToEndEnabled\(account: String\) -> Bool \{\n)",
+         lambda m: m.group(1) + "        if NCBrandOptions.shared.disable_e2ee { return false }\n"),
+        ("iOSClient/Settings/Settings/NCSettingsView.swift",
+         r"if capabilities\.e2EEEnabled \{", lambda m: f"if capabilities.e2EEEnabled, {guard} {{"),
+        ("iOSClient/Settings/E2EE/NCManageE2EEModel.swift",
+         r"if capabilities\.e2EEEnabled \{", lambda m: f"if capabilities.e2EEEnabled, {guard} {{"),
+        ("iOSClient/Main/Collection Common/NCCollectionViewCommon+CollectionViewDelegate.swift",
+         r"if capabilities\.e2EEEnabled \{", lambda m: f"if capabilities.e2EEEnabled, {guard} {{"),
+    ]
+    for rel, rx, repl in e2ee_edits:
+        f = up / rel
+        if (up / ".git").exists():
+            subprocess.run(["git", "-C", str(up), "checkout", "--", rel], check=True)
+        if i.get("disable_e2ee"):
+            f.write_text(sub_once(f.read_text(encoding="utf-8"), rx, repl, f"E2EE guard in {rel}"), encoding="utf-8")
 
     # 2. Display names, app group and keychain group in plists/entitlements.
     upstream_group = "group.it.twsweb.Crypto-Cloud"

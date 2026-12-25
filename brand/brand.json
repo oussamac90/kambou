@@ -53,7 +53,8 @@
     "development_team": "",
     "login_scheme": "nc",
     "export_compliance_code": "",
-    "uses_non_exempt_encryption": null
+    "uses_non_exempt_encryption": false,
+    "disable_e2ee": true
   },
 
   "server": {

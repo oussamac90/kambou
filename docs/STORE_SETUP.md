@@ -102,6 +102,18 @@ it to create and reuse the *Apple Distribution* certificate through the API.
 2. Run the workflow again. The build then shows up in **TestFlight** after Apple's
    processing (about 15–30 minutes).
 
+**B7. Encryption export compliance (France: ANSSI).**
+Kambou builds ship **without end-to-end encrypted folders** for now
+(`ios.disable_e2ee: true` in `brand/brand.json`), so the app only uses the HTTPS
+built into iOS and declares exempt encryption (`ios.uses_non_exempt_encryption: false`).
+That is the publisher's legal call to confirm. To bring end-to-end encryption back:
+1. File the encryption declaration (*déclaration de fourniture d'un moyen de
+   cryptologie*) with ANSSI: free, about one month.
+2. App Store Connect → the app → *App Information → App Encryption Documentation*:
+   upload ANSSI's acknowledgement; Apple returns a compliance code.
+3. In `brand/brand.json`: `"disable_e2ee": false`, `"uses_non_exempt_encryption": true`,
+   `"export_compliance_code": "<the code>"`, then run the release.
+
 ## C. After that
 
 Tell Claude it's done. From then on, Claude handles builds, uploads, store listing
