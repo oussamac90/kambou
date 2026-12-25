@@ -34,6 +34,11 @@
 
   "support_email": "support@kambou.com",
 
+  "login": {
+    "lock_server": true,
+    "multiaccount": false
+  },
+
   "android": {
     "upstream_repo": "https://github.com/nextcloud/android.git",
     "upstream_ref": "stable-35.0.2",
